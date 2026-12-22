@@ -1290,49 +1290,88 @@ async function drawStory() {
     const font = (w, px) => { c.font = `${w} ${px}px Inter, Roboto, Arial, sans-serif`; };
     const cut = (t, max) => { if (c.measureText(t).width <= max) return t; while (t && c.measureText(t + "…").width > max) t = t.slice(0, -1); return t.trimEnd() + "…"; };
     const pill = (x, y, w, h, fill) => { c.fillStyle = fill; c.beginPath(); c.roundRect(x, y, w, h, h / 2); c.fill(); };
-    const green = css("--green"), white = css("--white"), sage = css("--sage"), pale = css("--pale");
-    c.fillStyle = green; c.fillRect(0, 0, W, H);
+    const green = css("--green"), white = css("--white"), sage = css("--sage"), pale = css("--pale"), black = css("--black");
+    const gpa = f3(a.gpa), label = $("term").value.trim();
     c.textBaseline = "alphabetic";
 
-    // Stories cover about 250px at the top and 340px at the bottom, so all text stays between them.
-    c.drawImage(pic, 84, 262, 100, 112);
-    c.fillStyle = white; font(700, 46); c.letterSpacing = "-1px"; c.fillText("Blazie Grade Report", 204, 336);
+    // Background: a wall of flames, deep green at the top and glowing at the bottom.
+    const sky = c.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, "#00231A"); sky.addColorStop(.55, green); sky.addColorStop(1, "#0B8A5E");
+    c.fillStyle = sky; c.fillRect(0, 0, W, H);
+    for (let y = 0; y < 46; y++) for (let x = 0; x < 31; x++) {   // halftone, fading downwards
+      const d = 7.5 * (1 - y / 46);
+      c.globalAlpha = .2; c.fillStyle = sage; c.beginPath(); c.arc(x * 36 + (y % 2) * 18, y * 26, d * .62, 0, 7); c.fill();
+    }
+    c.globalAlpha = 1;
+    const flame = new Path2D("M104 8C110 38 150 52 154 88C160 82 163 74 162 64C180 84 184 112 174 138C164 170 134 184 100 184C64 184 34 168 27 134C22 108 32 88 44 72C46 84 51 90 58 94C58 58 96 48 104 8Z");
+    const burn = (x, y, k, top, bottom, flip = 1) => {
+      c.save(); c.translate(x, y); c.scale(k * flip, k);
+      const g = c.createLinearGradient(0, 8, 0, 184); g.addColorStop(0, top); g.addColorStop(1, bottom);
+      c.fillStyle = g; c.fill(flame); c.restore();
+    };
+    burn(-420, 260, 11, "#005A3C", green);
+    burn(1560, 420, 10, "#00694A", "#0B8A5E", -1);
+    burn(-560, 960, 8, "#0B8A5E", "#4FB08B");
+    burn(1690, 1040, 7.5, "#189468", "#6CC3A0", -1);
+    burn(-30, 1400, 5.6, "#8FD6B8", "#1C9468");
 
-    const label = $("term").value.trim();
-    if (label) { c.fillStyle = pale; c.letterSpacing = "0px"; font(500, 34); c.fillText(cut(label, 780), 206, 384); }
+    // Title
+    c.fillStyle = white; c.letterSpacing = "-5px"; font(800, 104);
+    ["Blazie", "Grade", "Report"].forEach((t, i) => c.fillText(t, 76, 312 + i * 94));
     c.letterSpacing = "0px";
 
-    // Every course with a grade, in one column, or two when the list is long.
+    // The ticket: every course with a grade above the tear line, the GPA on the stub below it.
     const rows = [...a.counted, ...a.excluded.filter(r => r.grade)];
-    const cols = rows.length > 12 ? 2 : 1, lines = Math.ceil(rows.length / cols);
-    const top = 440, room = 560, step = Math.min(84, room / lines), colW = (900 - 40 * (cols - 1)) / cols;
-    const size = Math.min(cols === 2 ? 28 : 38, step * 0.56);
-    rows.forEach((r, i) => {
-      const x = 90 + Math.floor(i / lines) * (colW + 40), y = top + step * (i % lines);
-      c.fillStyle = sage; c.fillRect(x, y, colW, 2);
-      const base = y + step / 2 + size * 0.37;
-      c.fillStyle = white; font(700, size * 1.08); c.textAlign = "right"; c.fillText(PT[r.grade].toFixed(1), x + colW, base); c.textAlign = "left";
-      const tag = r.excluded ? " (not in GPA)" : "";
-      font(500, size); c.fillText(cut(r.name, colW - size * 2.4 - c.measureText(tag).width) + tag, x, base);
+    const cols = rows.length > 10 ? 2 : 1, lines = Math.ceil(rows.length / cols);
+    const step = Math.min(66, 440 / lines), stub = 326, head = 108, w = 920, h = head + lines * step + 26 + stub;
+    const bottom = 1440, y0 = bottom - h, tear = h - stub;
+    const tall = Math.min(y0 - 176, 540);
+
+    c.save();
+    c.translate(W / 2, y0 + h / 2); c.rotate(-.042); c.translate(-w / 2, -h / 2);
+    c.drawImage(pic, w - 44 - tall / 1.12, 14 - tall, tall / 1.12, tall);
+    const ticket = new Path2D(), r = 44, n = 26;
+    ticket.moveTo(r, 0); ticket.lineTo(w - r, 0); ticket.arcTo(w, 0, w, r, r);
+    ticket.lineTo(w, tear - n); ticket.arc(w, tear, n, -Math.PI / 2, Math.PI / 2, true);
+    ticket.lineTo(w, h - r); ticket.arcTo(w, h, w - r, h, r); ticket.lineTo(r, h); ticket.arcTo(0, h, 0, h - r, r);
+    ticket.lineTo(0, tear + n); ticket.arc(0, tear, n, Math.PI / 2, -Math.PI / 2, true);
+    ticket.lineTo(0, r); ticket.arcTo(0, 0, r, 0, r); ticket.closePath();
+    c.shadowColor = "rgb(0 25 17 / .55)"; c.shadowBlur = 70; c.shadowOffsetY = 34;
+    c.fillStyle = white; c.fill(ticket);
+    c.shadowColor = "transparent";
+    c.save(); c.clip(ticket); c.fillStyle = black; c.fillRect(0, tear, w, stub); c.restore();
+    c.strokeStyle = sage; c.lineWidth = 5; c.setLineDash([3, 17]); c.lineCap = "round";
+    c.beginPath(); c.moveTo(n + 20, tear); c.lineTo(w - n - 12, tear); c.stroke(); c.setLineDash([]);
+
+    c.fillStyle = black; c.letterSpacing = "-1.5px"; font(800, 50); c.fillText("My grades", 48, 80);
+    c.letterSpacing = "0px";
+    if (label) { c.fillStyle = green; c.textAlign = "right"; font(600, 32); c.fillText(cut(label, 520), w - 48, 78); c.textAlign = "left"; }
+
+    const gap = 36, colW = (w - 96 - gap * (cols - 1)) / cols, size = Math.min(cols === 2 ? 29 : 38, step * .56);
+    rows.forEach((x, i) => {
+      const left = 48 + Math.floor(i / lines) * (colW + gap), mid = head + step * (i % lines) + step / 2 - 4;
+      const pw = size * 2.5, ph = Math.min(step - 8, size * 1.5);
+      pill(left + colW - pw, mid - ph / 2, pw, ph, x.excluded ? pale : green);
+      c.fillStyle = x.excluded ? green : white; font(700, size); c.textAlign = "center";
+      c.fillText(PT[x.grade].toFixed(1), left + colW - pw / 2, mid + size * .36); c.textAlign = "left";
+      const tag = x.excluded ? " (not in GPA)" : "";
+      c.fillStyle = black; font(600, size);
+      c.fillText(cut(x.name, colW - pw - 20 - c.measureText(tag).width) + tag, left, mid + size * .36);
     });
 
-    // The term GPA, highlighted under the list. Blazie stands on it when a short list leaves space.
-    const boxH = 380, boxY = 1420 - boxH, spare = boxY - (top + step * lines);
-    if (spare > 190) { const h = Math.min(spare - 20, 420); c.drawImage(pic, W / 2 - h / 2.24, boxY - h + 6, h / 1.12, h); }
-    c.fillStyle = white; c.beginPath(); c.roundRect(90, boxY, 900, boxH, 48); c.fill();
-    const gpa = f3(a.gpa);
-    c.fillStyle = green; font(700, 46); c.fillText("My term GPA", 138, boxY + 86);
-    c.letterSpacing = "-14px"; font(800, 300);
-    font(800, Math.min(305, Math.floor(300 * 810 / c.measureText(gpa).width)));
-    c.fillText(gpa, 126, boxY + 334);
+    c.fillStyle = sage; font(700, 42); c.fillText("My term GPA", 48, tear + 70);
+    c.letterSpacing = "-13px"; font(800, 300);
+    font(800, Math.min(272, Math.floor(300 * 836 / c.measureText(gpa).width)));
+    c.fillStyle = white; c.fillText(gpa, 36, tear + 292);
     c.letterSpacing = "0px";
+    c.restore();
 
-    font(600, 36);
-    const w = c.measureText(SITE_URL).width + 80;
-    pill((W - w) / 2, 1460, w, 84, css("--black"));
-    c.fillStyle = white; c.textAlign = "center"; c.fillText(SITE_URL, W / 2, 1515);
-    // The disclaimer may sit under the reply bar; it is not needed to read the grade.
-    c.fillStyle = pale; font(500, 28); c.fillText("Unofficial estimate. Not issued by Benilde.", W / 2, 1604);
+    // Website, then the disclaimer
+    font(700, 38);
+    const sw = c.measureText(SITE_URL).width + 88;
+    pill((W - sw) / 2, 1506, sw, 88, white);
+    c.fillStyle = green; c.textAlign = "center"; c.fillText(SITE_URL, W / 2, 1563);
+    c.fillStyle = black; font(600, 28); c.fillText("Unofficial estimate. Not issued by Benilde.", W / 2, 1642);
 
     const blob = await new Promise((ok, no) => cv.toBlob(b => b ? ok(b) : no(new Error("no image")), "image/png"));
     if (job !== storyJob) return;
