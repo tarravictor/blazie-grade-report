@@ -299,6 +299,20 @@ dialog::backdrop{background:rgb(0 0 0/.6)}
   .bar-top nav{gap:0}
   .bar-top nav a{font-size:13px;padding-inline:8px;flex:none}
 }
+/* Opening animation. CSS only, so it always ends by itself even if a script fails. */
+.intro{position:fixed;inset:0;z-index:100;display:grid;place-content:center;justify-items:center;gap:22px;background:var(--black);color:var(--white);animation:intro-out .45s cubic-bezier(.7,0,.2,1) 1.35s forwards}
+.intro-art{position:relative;width:clamp(130px,38vw,180px);aspect-ratio:200/224;animation:intro-hop .4s var(--ease) 1s}
+.intro-art svg{position:absolute;inset:0;width:100%;height:100%}
+.intro-art svg:first-child{opacity:.3;filter:grayscale(1)}
+.intro-art svg:last-child{animation:intro-fill .85s cubic-bezier(.5,0,.3,1) .15s both}
+.intro p{margin:0;font-size:clamp(20px,5.5vw,26px);font-weight:800;letter-spacing:-.03em}
+.intro i{width:150px;height:5px;border-radius:9px;background:color-mix(in srgb,var(--white) 22%,transparent);overflow:hidden}
+.intro i::after{content:"";display:block;height:100%;border-radius:9px;background:var(--mint,#A8C5B8);transform-origin:left;animation:intro-bar .85s cubic-bezier(.5,0,.3,1) .15s both}
+@keyframes intro-fill{from{clip-path:inset(100% 0 0)}to{clip-path:inset(0)}}
+@keyframes intro-bar{from{transform:scaleX(0)}}
+@keyframes intro-hop{40%{transform:translateY(-14px) scale(1.04)}}
+@keyframes intro-out{99%{visibility:visible}to{transform:translateY(-100%);visibility:hidden}}
+@media print,(prefers-reduced-motion:reduce){.intro{display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition-duration:.01ms!important;animation:none!important}}
 @media(forced-colors:active){button,.panel,.sec,.live,.dock{border:1px solid CanvasText}}
 
@@ -397,6 +411,10 @@ dialog::backdrop{background:rgb(0 0 0/.6)}
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
 </svg>
 
+<div class="intro" aria-hidden="true">
+  <div class="intro-art"><svg viewBox="0 0 200 224"><use href="#blazie"/></svg><svg viewBox="0 0 200 224"><use href="#blazie"/></svg></div>
+  <p>Blazie Grade Report</p><i></i>
+</div>
 <a class="skip" href="#courses-h">Skip to your courses</a>
 
 <header class="bar-top on-dark">
