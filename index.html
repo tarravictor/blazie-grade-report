@@ -67,7 +67,7 @@ input[type=checkbox]{width:22px;height:22px;margin:0;accent-color:var(--green);f
 .bar-top nav{display:flex;gap:2px}
 .bar-top nav a:hover{background:color-mix(in srgb,var(--white) 16%,transparent)}
 .bar-top nav a[aria-current]{background:var(--white);color:var(--green)}
-.bar-top .logo{padding:0}
+.bar-top .logo{padding:0;min-width:44px}
 .logo svg{width:44px;height:48px}
 .hero{background:var(--green);color:var(--white);overflow:clip}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) clamp(200px,28vw,330px);gap:24px;align-items:end}
@@ -289,7 +289,8 @@ dialog::backdrop{background:rgb(0 0 0/.6)}
   .dlg-head{padding-left:20px}.dlg-body{padding-inline:20px}
 }
 @media screen and (max-width:380px){
-  .bar-top a{padding-inline:8px;font-size:14px}
+  .bar-top a{padding-inline:7px;font-size:14px}
+  .mail{font-size:15.5px}
   th,td{padding-inline:5px}
   table{font-size:14px}
 }
@@ -1257,6 +1258,7 @@ $("persist").addEventListener("change", e => {
 
 /** Checks the form. Problems go in a summary that links to each field. */
 function viewReport() {
+  $("toast").hidden = true;
   showErrors = true; courses.forEach(refreshRow);
   const a = render();
   const items = [...document.querySelectorAll("main [aria-invalid=true]")].map(el => {
