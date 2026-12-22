@@ -220,6 +220,13 @@ dialog::backdrop{background:rgb(0 0 0/.6)}
 .dlg-body h3{margin:22px 0 6px;font-size:18px}
 .dlg-body h3:first-child{margin-top:0}
 .field{margin-bottom:18px}
+#d-save{width:min(820px,calc(100vw - 32px))}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.choice{border:1px solid var(--sage);border-radius:var(--r-m);padding:22px;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.choice h3{margin:0;font-size:22px}
+.choice p{margin:0;font-size:15px}
+.choice .actions{margin-top:auto}
+#story-img{display:block;width:min(100%,230px);aspect-ratio:9/16;border-radius:var(--r-s);background:var(--green);align-self:center}
 .notice{background:var(--pale);border-radius:var(--r-s);padding:14px 16px;font-size:15px;max-width:none;margin-bottom:20px}
 
 @media screen and (max-width:1023px){
@@ -255,6 +262,9 @@ dialog::backdrop{background:rgb(0 0 0/.6)}
   .course .check,.course .note{grid-column:1/-1;grid-row:auto}
 }
 @media screen and (max-width:560px){
+  .choices{grid-template-columns:minmax(0,1fr)}
+  .choice .actions,.choice .actions button{width:100%}
+  #d-save{width:100vw}
   .wrap{padding-inline:16px}
   .bar-top .wrap{padding-inline:12px}
   .bar-top a{padding-inline:11px}
@@ -373,6 +383,8 @@ dialog::backdrop{background:rgb(0 0 0/.6)}
   <symbol id="i-ask" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
   <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5 2.5 20h19zM12 10v4.5M12 17.4v.1"/></symbol>
   <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V3.5h10V9M7 17.5H4V9h16v8.5h-3M7 14h10v6.5H7z"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3.5V15M7 10.5l5 5 5-5M4 19.5h16"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3.5M7 8.5l5-5 5 5M5 12.5v8h14v-8"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
 </svg>
 
@@ -582,6 +594,29 @@ dialog::backdrop{background:rgb(0 0 0/.6)}
   </div>
 </dialog>
 
+<dialog id="d-save" aria-labelledby="s-h">
+  <div class="dlg-head"><h2 id="s-h">Save or share</h2><button type="button" data-close>Close</button></div>
+  <div class="dlg-body choices">
+    <section class="choice">
+      <h3>Story image</h3>
+      <p>Your GPA, sized for Instagram and Facebook stories.</p>
+      <img id="story-img" alt="">
+      <label class="check"><input type="checkbox" id="story-courses"> <span>Include my course grades</span></label>
+      <p class="err" id="story-err" role="alert" hidden></p>
+      <div class="actions">
+        <button type="button" class="primary" id="story-share" hidden><svg class="i" aria-hidden="true"><use href="#i-share"/></svg>Share</button>
+        <button type="button" class="primary" id="story-save"><svg class="i" aria-hidden="true"><use href="#i-save"/></svg>Save image</button>
+      </div>
+    </section>
+    <section class="choice">
+      <h3>Full report (PDF)</h3>
+      <p>Every section of the report on A4 pages: standing, grade equivalents, distribution, risk flags, scenarios and Blazie's verdict.</p>
+      <p class="hint">Your print window opens. Choose "Save as PDF" as the printer or destination.</p>
+      <div class="actions"><button type="button" class="primary print"><svg class="i" aria-hidden="true"><use href="#i-print"/></svg>Print / Export as PDF</button></div>
+    </section>
+  </div>
+</dialog>
+
 <dialog id="d-clear" aria-labelledby="c-h">
   <div class="dlg-head"><h2 id="c-h">Clear All Data?</h2><button type="button" data-close>Close</button></div>
   <div class="dlg-body">
@@ -600,6 +635,8 @@ dialog::backdrop{background:rgb(0 0 0/.6)}
 const FEEDBACK_ENDPOINT = "";
 // Optional public address for an "Email this feedback" button. Empty hides the button.
 const FEEDBACK_EMAIL = "";
+// Website printed on the story image.
+const SITE_URL = "tarravictor.github.io/blazie-grade-report";
 
 const SCALE = [
   { g: "A",  pct: "97–100",   pt: 4.0, d: "Excellent" },
@@ -1029,7 +1066,7 @@ function render() {
   const date = now.toLocaleDateString("en-PH", { year: "numeric", month: "long", day: "numeric" });
   const label = $("term").value.trim();
   const head = `<div class="report-head"><div><h2 id="rep-h">Academic Analysis Report</h2><p>Unofficial. Not issued by Benilde.</p></div>
-    <div class="report-meta">${label ? `<p><b>${esc(label)}</b></p>` : ""}<p>Generated ${date}</p>${a ? `<button type="button" class="primary print no-print" style="margin-top:12px">${icon("print")}Print / Export as PDF</button>` : ""}</div></div>`;
+    <div class="report-meta">${label ? `<p><b>${esc(label)}</b></p>` : ""}<p>Generated ${date}</p>${a ? `<button type="button" class="primary save no-print" style="margin-top:12px">${icon("save")}Save or share</button>` : ""}</div></div>`;
   if (!a) {
     $("report").innerHTML = head + `<div class="empty"><b>Your report appears here</b><p>Enter at least one course that counts in the GPA, with its units and grade. Or start from sample grades to see how it reads.</p><button type="button" class="primary sample">Load example</button></div>`;
     return a;
@@ -1175,7 +1212,7 @@ function loadExample() {
 $("sample").addEventListener("click", loadExample);
 $("report").addEventListener("click", e => {
   if (e.target.closest(".sample")) loadExample();
-  if (e.target.closest(".print")) window.print();
+  if (e.target.closest(".save")) { openDialog("save"); drawStory(); }
 });
 ["priorGpa", "priorUnits", "target", "remain"].forEach(f => $(f).addEventListener("focusout", () => { $(f).dataset.left = "1"; readForm(); }));
 [...FIELDS, ...CHECKS].forEach(f => $(f).addEventListener("input", update));
@@ -1234,6 +1271,89 @@ document.querySelectorAll("dialog").forEach(d => {
 const fromHash = () => { const h = location.hash.slice(1); if (["terms", "privacy", "feedback"].includes(h)) openDialog(h); };
 addEventListener("hashchange", fromHash);
 
+/* ---- Story image: 1080 x 1920, drawn in the browser. Nothing is uploaded. ---- */
+let story = null, storyUrl = "", storyJob = 0;
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function blaziePicture() {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1120" viewBox="0 0 200 224">${$("blazie").innerHTML}</svg>`;
+  const img = new Image();
+  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  return img.decode().then(() => img);
+}
+async function drawStory() {
+  const job = ++storyJob;
+  story = null; $("story-save").disabled = $("story-share").disabled = true; $("story-err").hidden = true;
+  try {
+    const a = render(), W = 1080, H = 1920;
+    const [pic] = await Promise.all([blaziePicture(), document.fonts.load("800 100px Inter"), document.fonts.load("600 40px Inter")]);
+    const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    const c = cv.getContext("2d");
+    const font = (w, px) => { c.font = `${w} ${px}px Inter, Roboto, Arial, sans-serif`; };
+    const cut = (t, max) => { if (c.measureText(t).width <= max) return t; while (t && c.measureText(t + "…").width > max) t = t.slice(0, -1); return t.trimEnd() + "…"; };
+    const pill = (x, y, w, h, fill) => { c.fillStyle = fill; c.beginPath(); c.roundRect(x, y, w, h, h / 2); c.fill(); };
+    const green = css("--green"), white = css("--white"), sage = css("--sage"), pale = css("--pale");
+    c.fillStyle = green; c.fillRect(0, 0, W, H);
+    c.textBaseline = "alphabetic";
+
+    // Stories cover about 250px at the top and 340px at the bottom, so all text stays between them.
+    c.drawImage(pic, 84, 262, 100, 112);
+    c.fillStyle = white; font(700, 46); c.letterSpacing = "-1px"; c.fillText("Blazie Grade Report", 204, 336);
+
+    const label = $("term").value.trim();
+    c.fillStyle = pale; font(600, 48); c.fillText(cut(label ? `Term GPA, ${label}` : "My term GPA", 900), 90, 490);
+    const gpa = f3(a.gpa);
+    c.letterSpacing = "-20px"; font(800, 400);
+    font(800, Math.floor(400 * 920 / c.measureText(gpa).width));
+    c.fillStyle = white; c.fillText(gpa, 74, 820);
+    c.letterSpacing = "0px";
+
+    if ($("story-courses").checked) {
+      const all = a.counted, show = all.length > 8 ? all.slice(0, 7) : all;
+      const top = 900, step = Math.min(78, 520 / Math.max(show.length + (all.length > 8), 1));
+      show.forEach((r, i) => {
+        const y = top + step * i;
+        c.fillStyle = sage; c.fillRect(90, y, 900, 2);
+        c.fillStyle = white; font(500, 38); c.fillText(cut(r.name, 730), 90, y + step / 2 + 14);
+        font(700, 42); c.textAlign = "right"; c.fillText(r.pt.toFixed(1), 990, y + step / 2 + 15); c.textAlign = "left";
+      });
+      if (all.length > 8) { c.fillStyle = pale; font(500, 34); c.fillText(`and ${all.length - 7} more`, 90, top + step * 7 + step / 2 + 12); }
+    } else {
+      c.drawImage(pic, 285, 868, 510, 571);
+    }
+
+    font(600, 36);
+    const w = c.measureText(SITE_URL).width + 80;
+    pill((W - w) / 2, 1466, w, 84, white);
+    c.fillStyle = green; c.textAlign = "center"; c.fillText(SITE_URL, W / 2, 1521);
+    // The disclaimer may sit under the reply bar; it is not needed to read the grade.
+    c.fillStyle = pale; font(500, 28); c.fillText("Unofficial estimate. Not issued by Benilde.", W / 2, 1604);
+
+    const blob = await new Promise((ok, no) => cv.toBlob(b => b ? ok(b) : no(new Error("no image")), "image/png"));
+    if (job !== storyJob) return;
+    story = new File([blob], "blazie-grade-report-story.png", { type: "image/png" });
+    if (storyUrl) URL.revokeObjectURL(storyUrl);
+    storyUrl = URL.createObjectURL(blob);
+    $("story-img").src = storyUrl;
+    $("story-img").alt = `Story image preview: term GPA ${gpa}, Blazie, and ${SITE_URL}`;
+    $("story-save").disabled = $("story-share").disabled = false;
+    const canShare = !!(navigator.canShare && navigator.canShare({ files: [story] }));
+    $("story-share").hidden = !canShare;
+    $("story-save").classList.toggle("primary", !canShare);
+  } catch {
+    if (job !== storyJob) return;
+    $("story-err").textContent = "The image could not be created in this browser. Try another browser, or use the PDF."; $("story-err").hidden = false;
+  }
+}
+$("story-courses").addEventListener("change", drawStory);
+$("story-save").addEventListener("click", () => {
+  const l = document.createElement("a"); l.href = storyUrl; l.download = story.name; l.click();
+});
+$("story-share").addEventListener("click", async () => {
+  try { await navigator.share({ files: [story] }); }
+  catch (e) { if (e.name !== "AbortError") { $("story-err").textContent = "Sharing did not open. Save the image, then add it to your story."; $("story-err").hidden = false; } }
+});
+document.querySelector("#d-save .print").addEventListener("click", () => { $("d-save").close(); window.print(); });
+
 /* ---- Clear All Data: removes this app's keys only, since other sites can share the same origin ---- */
 document.querySelectorAll(".clear").forEach(b => b.addEventListener("click", () => openDialog("clear")));
 $("clear-yes").addEventListener("click", () => {
@@ -1244,6 +1364,7 @@ $("clear-yes").addEventListener("click", () => {
   $("fb-form").reset(); $("fb-form").hidden = false; $("fb-result").innerHTML = "";
   ["fb-desc", "fb-email"].forEach(i => setErr(i, ""));
   $("form-err").hidden = true; showErrors = false; $("toast").hidden = true; $("more").open = false;
+  $("story-courses").checked = false; $("story-img").removeAttribute("src"); story = null;
   document.querySelectorAll("[data-left]").forEach(el => delete el.dataset.left);
   courses = [blank(), blank(), blank()];
   drawCourses(); render();
