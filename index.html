@@ -81,11 +81,11 @@ main{padding-block:clamp(32px,5vw,64px) 80px}
 .work{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:32px;align-items:start}
 .panel{border:1px solid var(--sage);border-radius:var(--r-l);padding:28px;margin-top:20px}
 .panel>h3{margin-bottom:18px}
-.course{display:grid;grid-template-columns:minmax(0,1fr) 84px minmax(0,212px) 48px;gap:10px 12px;align-items:end;padding-block:18px;border-top:1px solid var(--sage)}
+.course{display:grid;grid-template-columns:minmax(0,1fr) 96px 128px 48px;gap:10px 12px;align-items:end;padding-block:18px;border-top:1px solid var(--sage)}
 .course:first-child{border-top:0;padding-top:0}
 .course .check,.course .note{grid-row:2}
-.course .check{grid-column:1/3;min-height:32px;font-weight:400}
-.course .note{grid-column:3/-1;margin:0;font-size:14px;line-height:1.45;color:var(--muted);align-self:center}
+.course .check{grid-column:1;min-height:32px;font-weight:400}
+.course .note{grid-column:2/-1;margin:0;font-size:14px;line-height:1.45;color:var(--muted);align-self:center}
 .course .note.bad{color:var(--warn);font-weight:600}
 .course .remove{width:48px;padding:0;background:transparent;color:var(--muted)}
 .course .remove:hover{background:var(--warn-pale);color:var(--warn)}
@@ -222,7 +222,7 @@ dialog::backdrop{background:rgb(0 0 0/.6)}
 .field{margin-bottom:18px}
 .notice{background:var(--pale);border-radius:var(--r-s);padding:14px 16px;font-size:15px;max-width:none;margin-bottom:20px}
 
-@media(max-width:1023px){
+@media screen and (max-width:1023px){
   html{scroll-padding-bottom:104px}
   .work{grid-template-columns:minmax(0,1fr)}
   .live{position:static}
@@ -236,18 +236,25 @@ dialog::backdrop{background:rgb(0 0 0/.6)}
   .dock button{background:var(--white);color:var(--green);flex:none}
   .toast{bottom:92px}
 }
-@media(max-width:720px){
+@media screen and (max-width:720px){
   .split{grid-template-columns:minmax(0,1fr)}
   .totals{grid-template-columns:repeat(2,minmax(0,1fr))}
   .formal dl{grid-template-columns:repeat(2,minmax(0,1fr))}
   .report-meta{text-align:left}
+  .eq thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .eq table,.eq tbody{display:block}
+  .eq tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px;padding:16px 0;border-top:1px solid var(--sage)}
+  .eq tr:first-child{border-top:0;padding-top:0}
+  .eq td{border:0;padding:0}
+  .eq td:first-child{grid-column:1/-1;font-size:17px}
+  .eq td:not(:first-child)::before{content:attr(data-l);display:block;font-size:14px;color:var(--muted)}
   .course{grid-template-columns:84px minmax(0,1fr) 48px}
   .course>:first-child{grid-column:1/3}
   .course .remove{grid-area:1/3}
   .course>:nth-child(3){grid-column:2/-1}
   .course .check,.course .note{grid-column:1/-1;grid-row:auto}
 }
-@media(max-width:560px){
+@media screen and (max-width:560px){
   .wrap{padding-inline:16px}
   .bar-top .wrap{padding-inline:12px}
   .bar-top a{padding-inline:11px}
@@ -268,7 +275,7 @@ dialog::backdrop{background:rgb(0 0 0/.6)}
   dialog{margin:auto 0 0;width:100vw;max-width:none;max-height:92dvh;border-radius:var(--r-l) var(--r-l) 0 0}
   .dlg-head{padding-left:20px}.dlg-body{padding-inline:20px}
 }
-@media(max-width:380px){
+@media screen and (max-width:380px){
   .bar-top a{padding-inline:8px;font-size:14px}
   th,td{padding-inline:5px}
   table{font-size:14px}
@@ -276,56 +283,40 @@ dialog::backdrop{background:rgb(0 0 0/.6)}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition-duration:.01ms!important;animation:none!important}}
 @media(forced-colors:active){button,.panel,.sec,.live,.dock{border:1px solid CanvasText}}
 
-/* Print keeps the formal transcript look: serif headings and thin rules */
-@page{size:A4;margin:14mm}
+/* Print uses the same design as the page, scaled so A4 gets the desktop grid */
+@page{size:A4;margin:10mm}
 @media print{
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  body{font-size:10.5pt;line-height:1.45}
-  .no-print,.bar-top,.site-foot,.dock,.toast,.skip,dialog,.report-head svg{display:none!important}
-  h1,h2,h3{font-family:var(--serif);letter-spacing:0!important}
+  .no-print,.bar-top,.site-foot,.dock,.toast,.skip,dialog{display:none!important}
+  body{line-height:1.5}
+  .hero,main{zoom:.67}
+  .hero{margin-right:2px}
   .wrap{max-width:none;padding-inline:0}
-  .hero .wrap{padding:10px 18px 0;grid-template-columns:minmax(0,1fr) 84px}
-  .hero-text{padding:0 0 12px}
-  .hero h1{font-size:25pt;line-height:1.1;font-weight:700}
-  .hero p{font-size:10pt;margin-top:4px;max-width:none}
-  .hero svg{margin-bottom:-2px}
-  main{padding:0}
-  #report{display:block;margin:0}
-  .report-head{padding:14px 0 8px;border-bottom:3px double var(--black);margin:0 0 14px}
-  .report-head h2{font-size:18pt}
-  .report-meta{text-align:right}
-  .sec{border:0;border-radius:0;padding:0;margin-top:14px}
-  .sec>h3{font-size:14pt;color:var(--green);border-bottom:1px solid var(--green);padding-bottom:5px;margin-bottom:9px;break-after:avoid}
-  .totals{grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border:1px solid var(--green)}
-  .totals div{border-radius:0;background:none;padding:8px 12px;gap:2px}
-  .totals .gpa{background:var(--green)}
-  .totals b{font:700 18pt/1.1 var(--serif);letter-spacing:0}
-  .totals span,.bar,.flags p,table,.formal dt,.report-head p{font-size:9.5pt}
-  .status{font:700 14pt/1.2 var(--serif);letter-spacing:0;margin-bottom:8px}
-  .callout{border:1px solid var(--warn);border-radius:0;background:none;padding:7px 10px;margin-bottom:8px}
-  .bars{gap:4px;margin-bottom:10px}
-  .bar{grid-template-columns:48px minmax(0,1fr) 130px;align-items:center}
-  .track{grid-column:2;grid-row:1;border-radius:0;border:1px solid var(--sage);background:none}
-  .fill{border-radius:0}
-  .bar>:last-child{grid-area:1/3}
-  .flags li{grid-template-columns:52px minmax(0,1fr);padding:7px 0}
-  .flags .g{width:48px;height:36px;border-radius:0;font-size:12pt;background:none;border:1px solid var(--green)}
-  .flags .bad .g{background:none;color:var(--warn);border-color:var(--warn)}
-  .flags .g small{font-size:8pt}
-  .split{display:block}
-  th,td{padding:4px 7px!important;border:1px solid var(--sage)}
-  .scale{display:none}
-  .verdict{display:grid;background:none;color:var(--black);grid-template-columns:minmax(0,1fr) 74px;break-inside:avoid}
-  .verdict h3{grid-column:1/-1}
-  .verdict svg{grid-row:2;margin:0}
-  .verdict strong{color:var(--green)}
-  .verdict p{font:12pt/1.45 var(--serif);letter-spacing:0}
-  .formal dl{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 16px;margin-bottom:8px}
-  .formal dl div{border-top:1px solid var(--black);padding-top:4px}
-  .formal dd{font-size:11pt}
-  .formal p{font-size:9pt}
-  tr,.flags li,.formal,.bars,.callout,.totals{break-inside:avoid}
-  p{max-width:none;margin-bottom:7px;orphans:3;widows:3}
+  main{padding:22px 2px 0 0}
+  .hero{border-radius:var(--r-l)}
+  .hero .wrap{grid-template-columns:minmax(0,1fr) 140px;padding-inline:28px}
+  .hero-text{padding-block:20px}
+  .hero h1{font-size:60px}
+  .hero p{font-size:18px;margin-top:12px;max-width:none}
+  .hero svg{margin-bottom:-18px}
+  #report{margin:0;gap:14px}
+  .s2,.s3{grid-column:span 6}
+  .bars{gap:7px;margin-bottom:14px}
+  .bar{row-gap:2px}
+  .sec>h3{margin-bottom:12px}
+  .report-head h2{font-size:46px}
+  .sec{padding:20px 24px}
+  .status{font-size:40px}
+  .totals{gap:16px}
+  .totals b{font-size:40px}
+  .verdict{grid-template-columns:minmax(0,1fr) 180px}
+  .verdict p{font-size:26px}
+  .verdict svg{margin-bottom:-42px}
+  th,td{padding-block:7px}
+  p{margin-bottom:9px}
+  .sec,.totals,.flags li,tr{break-inside:avoid}
+  .eq,.s3{break-inside:auto}
+  h3{break-after:avoid}
 }
 </style>
 <!-- Inter (SIL Open Font License 1.1), embedded so the page makes no third-party requests -->
@@ -510,7 +501,7 @@ dialog::backdrop{background:rgb(0 0 0/.6)}
     <div class="split">
       <table>
         <caption class="sr">Benilde grade scale</caption>
-        <thead><tr><th scope="col">Grade</th><th scope="col">Percentage</th><th scope="col" class="num">Point</th><th scope="col">Meaning</th></tr></thead>
+        <thead><tr><th scope="col">Grade</th><th scope="col">Letter</th><th scope="col">Percentage</th><th scope="col">Meaning</th></tr></thead>
         <tbody id="scale"></tbody>
       </table>
       <div id="rules"></div>
@@ -978,7 +969,7 @@ function courseHtml(c) {
   return `<div class="course" data-id="${i}" role="group" aria-label="Course">
     <div><label for="n${i}">Course name</label><input id="n${i}" data-k="name" maxlength="80" autocomplete="off" value="${esc(c.name)}"></div>
     <div><label for="u${i}">Units</label><input id="u${i}" data-k="units" type="number" inputmode="decimal" min="0.5" max="30" step="0.5" aria-describedby="m${i}" value="${esc(c.units)}"></div>
-    <div><label for="g${i}">Final grade</label><select id="g${i}" data-k="grade" aria-describedby="m${i}"><option value="">Select</option>${SCALE.map(s => `<option value="${s.g}"${c.grade === s.g ? " selected" : ""}>${s.g} · ${f3(s.pt)} · ${s.pct}</option>`).join("")}</select></div>
+    <div><label for="g${i}">Final grade</label><select id="g${i}" data-k="grade" aria-describedby="m${i}"><option value="">Select</option>${SCALE.map(s => `<option value="${s.g}"${c.grade === s.g ? " selected" : ""}>${s.pt.toFixed(1)}</option>`).join("")}</select></div>
     <button type="button" class="remove" aria-label="Remove course">${icon("x")}</button>
     <label class="check"><input type="checkbox" id="x${i}" data-k="excluded"${c.excluded ? " checked" : ""}> <span>NSTP / CSBLIFE</span></label>
     <p class="note" id="m${i}" aria-live="polite"></p>
@@ -1061,6 +1052,16 @@ function render() {
     <div><span>Weighted grade points</span><b>${f3(a.W)}</b></div>
     <div><span>Cumulative GPA</span><b>${a.hasPrior ? f3(a.cum) : "n/a"}</b></div>
   </div>
+
+  <section class="sec eq"><h3>Grades and Equivalents</h3>
+    <table><thead><tr><th scope="col">Course</th><th scope="col">Units</th><th scope="col">Grade</th><th scope="col">Letter</th><th scope="col">Percentage</th><th scope="col">Meaning</th></tr></thead>
+    <tbody>${rows.map(r => {
+      const e = SCALE.find(x => x.g === r.grade);
+      return `<tr><td data-l="Course"><b>${esc(r.name)}</b>${r.excluded ? " (not in GPA)" : ""}</td><td data-l="Units">${fu(r.units)}</td>` + (e
+        ? `<td data-l="Grade"><b>${e.pt.toFixed(1)}</b></td><td data-l="Letter">${e.g}</td><td data-l="Percentage">${e.pct}</td><td data-l="Meaning">${e.d}</td></tr>`
+        : `<td data-l="Grade">Not entered</td><td data-l="Letter">n/a</td><td data-l="Percentage">n/a</td><td data-l="Meaning">n/a</td></tr>`);
+    }).join("")}</tbody></table>
+  </section>
 
   <section class="sec s2"><h3>2. Grade Distribution Analysis</h3>
     <div class="bars">${dist.map(b => `<div class="bar${b.low ? " low" : ""}"><b>${b.k}</b><div class="track"><div class="fill" style="width:${b.share * 100}%"></div></div><span>${plural(b.n, "course")}, ${units(b.u)}</span></div>`).join("")}</div>
@@ -1291,7 +1292,7 @@ $("fb-form").addEventListener("submit", async e => {
 });
 
 /* ---- Reference section ---- */
-$("scale").innerHTML = SCALE.map(s => `<tr><td><b>${s.g}</b></td><td>${s.pct}</td><td class="num">${f3(s.pt)}</td><td>${s.d}</td></tr>`).join("");
+$("scale").innerHTML = SCALE.map(s => `<tr><td><b>${s.pt.toFixed(1)}</b></td><td>${s.g}</td><td>${s.pct}</td><td>${s.d}</td></tr>`).join("");
 $("rules").innerHTML = `<ul>
   <li><b>GPA:</b> grade point × units, added up and divided by total units, to three decimals. NSTP and CSBLIFE are excluded. PE is included.</li>
   <li><b>Dean's Lister (per term):</b> GPA of at least 3.000, no counted grade below 2.500, a full load, and no major violation. The handbook also limits withdrawals (W) and deferred grades, which this tool does not ask about.</li>
