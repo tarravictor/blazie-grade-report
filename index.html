@@ -229,6 +229,7 @@ dialog::backdrop{background:rgb(0 0 0/.6)}
 #story-img{display:block;width:min(100%,230px);aspect-ratio:9/16;border-radius:var(--r-s);background:var(--green);align-self:center}
 #pdf-box{width:min(100%,289px);aspect-ratio:210/297;align-self:center;position:relative;overflow:hidden;background:var(--white);border:1px solid var(--sage);border-radius:var(--r-s)}
 #pdf-box iframe{position:absolute;left:0;top:0;width:794px;height:1123px;border:0;transform-origin:0 0;pointer-events:none}
+.mail{font-size:clamp(17px,4.4vw,22px);font-weight:700;letter-spacing:-.01em;overflow-wrap:anywhere;display:inline-block;padding-block:8px}
 .notice{background:var(--pale);border-radius:var(--r-s);padding:14px 16px;font-size:15px;max-width:none;margin-bottom:20px}
 
 @media screen and (max-width:1023px){
@@ -544,7 +545,17 @@ dialog::backdrop{background:rgb(0 0 0/.6)}
   <div class="dlg-head"><h2 id="fb-h">Report an Error / Send Feedback</h2><button type="button" data-close>Close</button></div>
   <div class="dlg-body">
     <p class="notice">This form is for reporting calculator errors and bugs only. It is not an official Benilde channel.</p>
-    <form id="fb-form" novalidate>
+    <div id="fb-soon">
+      <h3>The feedback form is still under construction</h3>
+      <p>For now, please email me about any error, bug, or suggestion. Tell me which course or section is affected, what you expected, and what happened instead.</p>
+      <p><a class="mail" id="fb-address" href="#feedback"></a></p>
+      <div class="actions">
+        <button type="button" class="primary" id="fb-write">Write an email</button>
+        <button type="button" id="fb-copy-address">Copy address</button>
+      </div>
+      <p class="hint" id="fb-copied" role="status"></p>
+    </div>
+    <form id="fb-form" novalidate hidden>
       <div class="grid2">
         <div class="field"><label for="fb-name">Name (optional)</label><input id="fb-name" name="name" maxlength="100" autocomplete="name"></div>
         <div class="field"><label for="fb-email">Email (optional, for follow-up)</label><input id="fb-email" name="email" type="email" maxlength="200" autocomplete="email" aria-describedby="fb-email-e"><p class="err" id="fb-email-e" hidden></p></div>
@@ -583,7 +594,7 @@ dialog::backdrop{background:rgb(0 0 0/.6)}
   <div class="dlg-body">
     <h3>What stays on your device</h3>
     <p>No data is sent to any server by default. All course entries and GPA calculations happen entirely in your browser.</p>
-    <p>Course names, grades, and units are stored only in your browser's localStorage, and only while "Save my entries in this browser" is ticked. Feedback form entries are stored there when you submit the form. You can clear all of it at any time with the "Clear All Data" button.</p>
+    <p>Course names, grades, and units are stored only in your browser's localStorage, and only while "Save my entries in this browser" is ticked. Feedback saved by an earlier version of the form may also be there. You can clear all of it at any time with the "Clear All Data" button.</p>
     <h3>Feedback</h3>
     <p id="fb-privacy"></p>
     <h3>Cookies and tracking</h3>
@@ -591,7 +602,28 @@ dialog::backdrop{background:rgb(0 0 0/.6)}
     <h3>What to leave out</h3>
     <p>The tool does not collect personal academic records. Avoid entering sensitive personal information, such as student ID numbers, into course names or feedback. On a shared computer, use "Clear All Data" when you finish.</p>
     <h3>Data Privacy Act of 2012</h3>
-    <p>This approach is intended to be consistent with the principles of minimal collection and purpose limitation in the Data Privacy Act of 2012 (RA 10173).</p>
+    <p>This tool is designed around the principles of minimal collection and purpose limitation in <a href="https://privacy.gov.ph/data-privacy-act/" target="_blank" rel="noopener">Republic Act No. 10173, the Data Privacy Act of 2012</a>. Here is what the law covers, in plain words. This is a summary, not legal advice, and the linked text is what counts.</p>
+    <ul>
+      <li><b>Purpose (Sec. 2):</b> it protects the right to privacy while letting information flow for innovation and growth.</li>
+      <li><b>Personal information (Sec. 3):</b> anything that identifies you, alone or combined with other details. Information about your education is classed as sensitive personal information, which gets stronger protection. This is why your grades stay in your browser.</li>
+      <li><b>Who it covers (Sec. 4):</b> people and organizations that process personal information, with listed exceptions such as journalism and research.</li>
+      <li><b>Principles (Sec. 11):</b> processing must be transparent, have a legitimate purpose, and be proportionate. Data must be accurate and kept only as long as needed.</li>
+      <li><b>Lawful basis (Secs. 12 and 13):</b> processing needs a valid ground, such as your consent. The rules are stricter for sensitive information.</li>
+      <li><b>Security (Sec. 20):</b> those who hold personal data must protect it, and must promptly report serious breaches to the National Privacy Commission and the people affected.</li>
+      <li><b>Accountability (Sec. 21):</b> an organization stays responsible for data it passes to others.</li>
+      <li><b>Penalties (Secs. 25 to 36):</b> violations such as unauthorized processing, improper disposal, hiding a breach, or malicious disclosure can lead to prison and fines.</li>
+    </ul>
+    <h3>Your rights under the Act (Secs. 16 to 18)</h3>
+    <ul>
+      <li>Be informed about how your data is processed.</li>
+      <li>Access the data held about you.</li>
+      <li>Dispute and correct errors.</li>
+      <li>Have data blocked or removed when it is wrong, unlawfully obtained, or no longer needed.</li>
+      <li>Be compensated for damage caused by misuse of your data.</li>
+      <li>Get a copy of your electronic data in a commonly used format.</li>
+      <li>Have your lawful heirs exercise these rights for you.</li>
+    </ul>
+    <p>Your grades never reach the owner through this app, so you control them yourself with the button below. For anything you sent by email, write to <a id="privacy-mail" href="#feedback"></a>.</p>
     <button type="button" class="danger clear">Clear All Data</button>
   </div>
 </dialog>
@@ -633,10 +665,10 @@ dialog::backdrop{background:rgb(0 0 0/.6)}
    1. OWNER SETTINGS
    ============================================================ */
 // Paste a URL that accepts a JSON POST (Formspree, a serverless function, ...).
-// While it is empty, feedback stays in the visitor's own browser.
+// While it is empty, the feedback window says the form is under construction and shows FEEDBACK_EMAIL.
 const FEEDBACK_ENDPOINT = "";
-// Optional public address for an "Email this feedback" button. Empty hides the button.
-const FEEDBACK_EMAIL = "";
+// Public address for feedback by email.
+const FEEDBACK_EMAIL = "victordanielle.tarra@benilde.edu.ph";
 // Website printed on the story image.
 const SITE_URL = "tarravictor.github.io/blazie-grade-report";
 
@@ -1432,7 +1464,7 @@ $("clear-yes").addEventListener("click", () => {
   FIELDS.forEach(f => { const el = $(f); if (el.tagName === "SELECT") el.selectedIndex = 0; else el.value = ""; });
   CHECKS.forEach(f => $(f).checked = false);
   $("persist").checked = true;
-  $("fb-form").reset(); $("fb-form").hidden = false; $("fb-result").innerHTML = "";
+  $("fb-form").reset(); $("fb-form").hidden = !FEEDBACK_ENDPOINT; $("fb-copied").textContent = ""; $("fb-result").innerHTML = "";
   ["fb-desc", "fb-email"].forEach(i => setErr(i, ""));
   $("form-err").hidden = true; showErrors = false; $("toast").hidden = true; $("more").open = false;
   $("story-img").removeAttribute("src"); $("pdf-box").replaceChildren(); story = null;
@@ -1443,9 +1475,18 @@ $("clear-yes").addEventListener("click", () => {
 });
 
 /* ---- Feedback ---- */
+const mailLink = `mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent("Blazie Grade Report feedback")}`;
+$("fb-form").hidden = !FEEDBACK_ENDPOINT; $("fb-soon").hidden = !!FEEDBACK_ENDPOINT;
+$("fb-address").textContent = FEEDBACK_EMAIL; $("fb-address").href = mailLink;
+$("privacy-mail").textContent = FEEDBACK_EMAIL; $("privacy-mail").href = mailLink;
+$("fb-write").addEventListener("click", () => { location.href = mailLink; });
+$("fb-copy-address").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(FEEDBACK_EMAIL); $("fb-copied").textContent = "Address copied."; }
+  catch { $("fb-copied").textContent = "Copying is blocked in this browser. Select the address above instead."; }
+});
 $("fb-privacy").textContent = FEEDBACK_ENDPOINT
-  ? "A feedback endpoint is configured. When you submit the form, only the feedback form fields are transmitted to it. No grade data is sent."
-  : "No feedback endpoint is configured, so feedback you submit stays in this browser. If the owner adds one, only the feedback form fields will be transmitted. No grade data will be sent.";
+  ? "When you submit the feedback form, only the feedback form fields are transmitted to the owner's form service. No grade data is sent. A copy is kept in this browser until you clear it."
+  : `The feedback form is still under construction, so it collects and sends nothing. If you email ${FEEDBACK_EMAIL} instead, the owner receives your email address, your name if your email shows it, and whatever you write or attach. It is used only to answer you and fix the tool. The app never adds your grades to the email. You can ask the owner to delete your message at any time.`;
 $("fb-desc").addEventListener("input", () => { if ($("fb-desc").value.trim()) setErr("fb-desc", ""); });
 $("fb-email").addEventListener("input", () => { if ($("fb-email").validity.valid) setErr("fb-email", ""); });
 

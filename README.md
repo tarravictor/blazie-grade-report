@@ -14,8 +14,8 @@ The settings sit at the top of the script in `index.html`.
 
 | Setting | Purpose |
 | --- | --- |
-| `FEEDBACK_ENDPOINT` | URL that accepts a JSON POST of the feedback fields. While empty, feedback stays in the visitor's browser. |
-| `FEEDBACK_EMAIL` | Address for an "Email this feedback" button. While empty, the button is hidden. |
+| `FEEDBACK_ENDPOINT` | URL that accepts a JSON POST of the feedback fields. While empty, the feedback window says the form is under construction and shows the email address. |
+| `FEEDBACK_EMAIL` | Public address for feedback by email. |
 | `SCALE` | Grade scale. |
 | `RULES` | Dean's Lister and Latin Honors cutoffs, and the assumed probation and dismissal cutoffs. |
 
