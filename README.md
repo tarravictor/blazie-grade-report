@@ -4,9 +4,13 @@ An unofficial, student-made web app that turns Benilde course grades into a writ
 
 It is not affiliated with or endorsed by De La Salle–College of Saint Benilde. Results are estimates only.
 
+## Status
+
+The public site is closed. `main` holds a coming-soon page and the full app is on the `app` branch. To reopen, copy `index.html` from `app` to `main`: `git checkout app -- index.html README.md`.
+
 ## Run it
 
-Open `index.html` in a browser. There is no build step and no dependency. GitHub Pages serves the same file from the root of `main`.
+On the `app` branch, open `index.html` in a browser. There is no build step and no dependency. GitHub Pages serves `index.html` from the root of `main`.
 
 ## Settings
 
